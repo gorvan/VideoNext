@@ -1,0 +1,22 @@
+# Visual Studio cache/options
+.vs/
+*.suo
+*.user
+
+# Build results
+VideoNext.Wpf/bin/
+VideoNext.Wpf/obj/
+bin/
+obj/
+
+# Publish
+publish/
+
+# NuGet
+packages/
+*.nupkg
+
+# Other
+*.cache
+*.log
+*.user

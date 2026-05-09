@@ -1,0 +1,6 @@
+﻿$<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>
+  <rect x='40' y='40' width='432' height='432' rx='60' fill='#E50914'/>
+  <rect x='80' y='100' width='36' height='312' rx='8' fill='#FFFFFF' opacity='0.9'/>
+  <polygon points='196,150 196,362 370,256' fill='#FFFFFF'/>
+</svg>
