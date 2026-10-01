@@ -1,7 +1,3 @@
-using System;
-using System.Windows;
-using System.Windows.Input;
-using System.Windows.Threading;
 using VideoNext.Wpf.Services;
 
 namespace VideoNext.Wpf.ViewModels;
@@ -10,8 +6,6 @@ public sealed class MainWindowViewModel : ViewModelBase
 {
     private readonly SelectFilesService _selectFilesService;
     private readonly PlayVideoService _playVideoService;
-    private string _playPauseIcon = "▶";
-    private string _volumeIcon = "🔊";
     private int _volume = 100;
     private int _previousVolume = 100;
     private string _currentFileName = "VideoNext";
@@ -29,18 +23,18 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public string PlayPauseIcon
     {
-        get => _playPauseIcon;
+        get;
         set
         {
-            if (_playPauseIcon == value)
+            if (field == value)
             {
                 return;
             }
 
-            _playPauseIcon = value;
+            field = value;
             OnPropertyChanged();
         }
-    }
+    } = "▶";
 
     public TimeSpan CurrentTime
     {
@@ -171,8 +165,8 @@ public sealed class MainWindowViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
-   
-   
+
+
     public ICommand OpenFileCommand { get; private set; }
     public ICommand PlayPauseCommand { get; private set; }
     public ICommand StopCommand { get; private set; }
@@ -184,17 +178,17 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public string VolumeIcon
     {
-        get => _volumeIcon;
+        get;
         set
         {
-            if (_volumeIcon == value)
+            if (field == value)
             {
                 return;
             }
-            _volumeIcon = value;
+            field = value;
             OnPropertyChanged();
         }
-    }
+    } = "🔊";
 
     public int Volume
     {
@@ -212,14 +206,28 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    private bool _isPlaying;
+    public bool IsPlaying
+    {
+        get => _isPlaying;
+        set
+        {
+            if (_isPlaying != value)
+            {
+                _isPlaying = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     public MainWindowViewModel(SelectFilesService selectFilesService, PlayVideoService playVideoService)
     {
         _selectFilesService = selectFilesService;
         _playVideoService = playVideoService;
 
-        _progressTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(200), 
-                                           DispatcherPriority.Background, 
-                                           OnProgressTick, 
+        _progressTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(200),
+                                           DispatcherPriority.Background,
+                                           OnProgressTick,
                                            Application.Current.Dispatcher);
 
         _notificationTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(3000),
@@ -259,19 +267,18 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void ToggleMute()
     {
-        if (_playVideoService == null) return;
-        
+        if (_playVideoService == null)
+            return;
+
         var currentVolume = _playVideoService.Volume;
-        
+
         if (currentVolume == 0)
         {
-            // Sound is muted, restore previous volume
             _playVideoService.Volume = _previousVolume;
             Volume = _previousVolume;
         }
         else
         {
-            // Sound is on, save current volume and mute
             _previousVolume = _playVideoService.Volume;
             _playVideoService.Volume = 0;
             Volume = 0;
@@ -282,7 +289,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     {
         Volume = _playVideoService.Volume;
     }
-    
+
     private void OpenFile()
     {
         var (files, selectedIndex) = _selectFilesService.SelectFiles();
@@ -290,7 +297,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         {
             var result = _playVideoService.StartPlayback(files, selectedIndex);
             if (result.IsSuccess)
-            {              
+            {
                 PlayPauseIcon = "⏸";
                 TotalDuration = result.Duration;
                 TotalTime = result.Duration;
@@ -302,15 +309,18 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void PlayPause()
     {
+        if (_totalDuration.Milliseconds > 0 && _totalDuration.Seconds == _currentPosition.Seconds)
+        {
+            return;
+        }
+
         if (PlayPauseIcon == "▶")
         {
             var result = _playVideoService.Play();
-            if(result.IsSuccess)
+            if (result.IsSuccess)
             {
                 PlayPauseIcon = "⏸";
-                TotalDuration = result.Duration;
-                TotalTime = result.Duration;
-            }            
+            }
         }
         else
         {
@@ -321,7 +331,7 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void Stop()
     {
-        _playVideoService.Stop();       
+        _playVideoService.Stop();
         PlayPauseIcon = "▶";
         IsFileSelected = false;
     }
@@ -342,6 +352,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         var (isSuccess, fileName) = _playVideoService.PlayNext();
         if (isSuccess && !string.IsNullOrEmpty(fileName))
         {
+            PlayPauseIcon = "⏸";
             CurrentFileName = $"{_windowTitlePrefix}: {fileName}";
             IsFileSelected = true;
         }
@@ -355,8 +366,10 @@ public sealed class MainWindowViewModel : ViewModelBase
     private void PlayBack()
     {
         var (isSuccess, fileName) = _playVideoService.PlayBack();
+
         if (isSuccess && !string.IsNullOrEmpty(fileName))
         {
+            PlayPauseIcon = "⏸";
             CurrentFileName = $"{_windowTitlePrefix}: {fileName}";
             IsFileSelected = true;
         }
@@ -380,7 +393,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         _notificationTimer.Stop();
         IsNotificationVisible = false;
     }
-   
+
     private void OnProgressTick(object? sender, EventArgs e)
     {
         if (_playVideoService.IsMediaLoaded)
@@ -390,9 +403,9 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (newLength != _totalDuration && newLength.TotalMilliseconds > 0)
             {
                 TotalDuration = newLength;
-                TotalTime = newLength;                
+                TotalTime = newLength;
             }
-            
+
             var newPosition = TimeSpan.FromMilliseconds(_playVideoService.Position);
             if (Math.Abs((newPosition - CurrentPosition).TotalMilliseconds) > 50)
             {

@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
-        xmlns:convert="clr-namespace:VideoNext.Wpf.Converters" 
+        xmlns:converter="clr-namespace:VideoNext.Wpf.Converters" 
         xmlns:viewmodels="clr-namespace:VideoNext.Wpf.ViewModels"         
         mc:Ignorable="d"        
         Icon="/video2.ico"
@@ -16,31 +16,70 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Thems/ButtonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-            <convert:StringToVisibilityConverter x:Key="StringToVisConverter"/>
-        </ResourceDictionary>
+            <converter:BoolToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+            <converter:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+        </ResourceDictionary>  
     </Window.Resources>
 
-    <Grid>
+    <Grid>        
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
-
-        <vlc:VideoView x:Name="VideoView" 
-                       Grid.Row="0"
-                       Background="#2D2D30"/>
-
-        <Border Grid.Row="0"
-                Background="#66000000"
-                Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock Text="Загрузка..."
-                       Foreground="White"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"/>
-        </Border>
+        <Grid Grid.Row="0" Background="#02000000" Name="VideoContainer">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+           
+            <vlc:VideoView x:Name="VideoView"
+                           Grid.Row="0"
+                           Grid.Column="0"
+                           Background="#2D2D30"/>            
+            
+           <!-- <Border x:Name="VideoOverlay" Background="Transparent">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="False">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                        </Style.Triggers>                        
+                    </Style>
+                </Border.Style>
+            </Border>
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Fill="Black" Opacity="0.5" Width="80" Height="80"/>
+                    <TextBlock x:Name="PauseIcon" 
+                       Text="⏸" 
+                       FontSize="36" 
+                       Foreground="White" 
+                       Opacity="0.8"
+                       HorizontalAlignment="Center" 
+                       VerticalAlignment="Center"
+                       Visibility="{Binding IsPlaying, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                   
+            <TextBlock x:Name="PlayIcon" Text="▶" FontSize="36" Foreground="White" Opacity="0.8"
+                HorizontalAlignment="Center" 
+                VerticalAlignment="Center"> 
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">                            
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>                                
+                                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+             </TextBlock>
+            </Grid> -->
+        </Grid>       
 
         <Popup x:Name="NotificationPopup"
                Grid.Row="0"
@@ -150,7 +189,7 @@
                           VerticalAlignment="Center"
                           Foreground="White"
                           Margin="0,0,10,0"
-                          Visibility="{Binding IsFileSelected, Converter={StaticResource BooleanToVisibilityConverter}}"/>       
+                          Visibility="{Binding IsFileSelected, Converter={StaticResource StringToVisibilityConverter}}"/>       
 
                  <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,0">
                      <Slider x:Name="ProgressSlider"
@@ -169,7 +208,7 @@
                           VerticalAlignment="Center"
                           Foreground="White"
                           Margin="0,0,10,0"
-                          Visibility="{Binding IsFileSelected, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                          Visibility="{Binding IsFileSelected, Converter={StaticResource StringToVisibilityConverter}}"/>
             </Grid>
         </DockPanel>       
     </Grid>

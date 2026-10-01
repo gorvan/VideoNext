@@ -15,21 +15,21 @@ public sealed class SelectFilesService
 
         if (dialog.ShowDialog() != true)
         {
-            return (new List<string>(), -1);
+            return ([], -1);
         }
 
         string selectedFilePath = dialog.FileName;
 
         if (string.IsNullOrWhiteSpace(selectedFilePath))
         {
-            return (new List<string>(), -1);
+            return ([], -1);
         }
 
         string directoryPath = System.IO.Path.GetDirectoryName(selectedFilePath);
 
         if (string.IsNullOrWhiteSpace(directoryPath))
         {
-            return (new List<string>(), -1);
+            return ([], -1);
         }
 
         try
@@ -45,7 +45,7 @@ public sealed class SelectFilesService
         }
         catch (IOException)
         {
-            return (new List<string>(), -1);
+            return ([], -1);
         }
     }
 }

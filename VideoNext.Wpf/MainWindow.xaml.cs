@@ -1,9 +1,7 @@
 ﻿using LibVLCSharp.Shared;
-using System.Windows;
-using System.Windows.Controls;
+using VideoNext.Wpf.Properties;
 using VideoNext.Wpf.Services;
 using VideoNext.Wpf.ViewModels;
-using VideoNext.Wpf.Properties;
 
 namespace VideoNext.Wpf;
 
@@ -19,13 +17,12 @@ public partial class MainWindow : Window
         Core.Initialize();
         _libVlc = new LibVLC();
         _mediaPlayer = new LibVLCSharp.Shared.MediaPlayer(_libVlc);
-
+        _mediaPlayer.EnableMouseInput = false;
         _selectFilesService = new SelectFilesService();
         _playVideoService = new PlayVideoService(_libVlc, _mediaPlayer);
 
-        InitializeComponent();
+        InitializeComponent();        
 
-        // Load window settings
         Width = Settings.Default.WindowWidth;
         Height = Settings.Default.WindowHeight;
         Left = Settings.Default.WindowLeft;
@@ -35,7 +32,7 @@ public partial class MainWindow : Window
         DataContext = new MainWindowViewModel(
             _selectFilesService,
             _playVideoService);
-        VideoView.MediaPlayer = _mediaPlayer;
+            VideoView.MediaPlayer = _mediaPlayer;        
     }
 
     private static WindowState ParseWindowState(string state)
@@ -97,23 +94,19 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Calculate the value at the mouse position
         var position = e.GetPosition(ProgressSlider);
         double value = (position.X / slider.ActualWidth) * slider.Maximum;
         value = Math.Max(0, Math.Min(value, slider.Maximum));
 
-        // Calculate the time and display in tooltip
         var time = TimeSpan.FromMilliseconds(value);
         TimeTooltipText.Text = time.ToString(@"hh\:mm\:ss");
 
-        // Position the tooltip horizontally under the mouse cursor
         TimeTooltip.HorizontalOffset = position.X - 30;
         TimeTooltip.IsOpen = true;
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        // Save window settings
         Settings.Default.WindowWidth = (int)Width;
         Settings.Default.WindowHeight = (int)Height;
         Settings.Default.WindowLeft = Left;

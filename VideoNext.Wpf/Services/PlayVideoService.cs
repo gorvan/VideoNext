@@ -10,7 +10,7 @@ public sealed class PlayVideoService
     private readonly LibVLCSharp.Shared.MediaPlayer _mediaPlayer;
     private string _filePath = string.Empty;
     private long _mediaDuration = 0;
-    private List<string> _files = new();
+    private List<string> _files = [];
     private int _currentFileIndex = 0;
     public bool IsMediaLoaded => _mediaPlayer?.Media != null;
     public long Length => _mediaPlayer?.Length ?? 0;
@@ -94,8 +94,8 @@ public sealed class PlayVideoService
         if (_currentFileIndex < _files.Count - 1)
         {            
             _currentFileIndex++;
-            StartPlayback(_files[_currentFileIndex]);
-            return (true, CurrentFileName);
+            var result = StartPlayback(_files[_currentFileIndex]);
+            return (result.IsSuccess, CurrentFileName);
         }
 
         return (false, string.Empty);
@@ -111,8 +111,8 @@ public sealed class PlayVideoService
         if (_currentFileIndex > 0)
         {
             _currentFileIndex--;
-            StartPlayback(_files[_currentFileIndex]);
-            return (true, CurrentFileName);
+            var result = StartPlayback(_files[_currentFileIndex]);
+            return (result.IsSuccess, CurrentFileName);
         }
 
         return (false, string.Empty);
