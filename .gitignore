@@ -18,5 +18,7 @@ packages/
 
 # Other
 *.cache
+*.lscache
 *.log
 *.user
+UpgradeLog.htm

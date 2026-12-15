@@ -17,7 +17,13 @@ public partial class MainWindow : Window
         Core.Initialize();
         _libVlc = new LibVLC();
         _mediaPlayer = new LibVLCSharp.Shared.MediaPlayer(_libVlc);
-        _mediaPlayer.EnableMouseInput = false;
+        // VLC 3.0.x игнорирует --avcodec-hw, переданный через конструктор LibVLC:
+        // опцию нужно задавать пер-медиа (":avcodec-hw=none"). EnableHardwareDecoding = false
+        // добавляет ровно её к каждому Media при воспроизведении.
+        // Без этого D3D11VA-декодирование падает на новых GPU (RTX 50xx):
+        // "hardware acceleration picture allocation failed" / "no frame!"
+        _mediaPlayer.EnableHardwareDecoding = false;
+        //_mediaPlayer.EnableMouseInput = false;
         _selectFilesService = new SelectFilesService();
         _playVideoService = new PlayVideoService(_libVlc, _mediaPlayer);
 
@@ -32,7 +38,7 @@ public partial class MainWindow : Window
         DataContext = new MainWindowViewModel(
             _selectFilesService,
             _playVideoService);
-            VideoView.MediaPlayer = _mediaPlayer;        
+        VideoView.MediaPlayer = _mediaPlayer;
     }
 
     private static WindowState ParseWindowState(string state)
@@ -117,5 +123,13 @@ public partial class MainWindow : Window
         _mediaPlayer.Dispose();
         _libVlc.Dispose();
         base.OnClosed(e);
+    }
+
+    private void VideoOverlay_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {        
+        if (DataContext is MainWindowViewModel viewModel)
+        {
+            viewModel.PlayPauseCommand.Execute(null);
+        }
     }
 }

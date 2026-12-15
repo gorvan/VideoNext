@@ -19,6 +19,6 @@ public class BoolToVisibilityConverter : IValueConverter
         {
             return visibility == Visibility.Visible;
         }
-        return null;
+        return Binding.DoNothing;
     }
 }

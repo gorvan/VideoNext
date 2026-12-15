@@ -1,16 +1,19 @@
 using Microsoft.Win32;
 using System.IO;
+using Path = System.IO.Path;
 
 namespace VideoNext.Wpf.Services;
 
 public sealed class SelectFilesService
-{ 
+{
+    private static readonly string[] VideoExtensions = [".mp4", ".mkv", ".avi", ".mov", ".wmv", ".webm"];
+
     public (List<string> files, int selectedIndex) SelectFiles()
     {
         var dialog = new OpenFileDialog
         {
             Title = "Open video file",
-            Filter = "Video files|*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.webm|All files|*.*"
+            Filter = $"Video files|*{string.Join(";*.", VideoExtensions)}|All files|*.*"
         };
 
         if (dialog.ShowDialog() != true)
@@ -25,7 +28,7 @@ public sealed class SelectFilesService
             return ([], -1);
         }
 
-        string directoryPath = System.IO.Path.GetDirectoryName(selectedFilePath);
+        string? directoryPath = Path.GetDirectoryName(selectedFilePath);
 
         if (string.IsNullOrWhiteSpace(directoryPath))
         {
@@ -34,11 +37,10 @@ public sealed class SelectFilesService
 
         try
         {
-            string[] videoExtensions = [".mp4", ".mkv", ".avi", ".mov", ".wmv", ".webm"];
             List<string> videoFiles = Directory.GetFiles(directoryPath)
-                .Where(f => videoExtensions.Contains(System.IO.Path.GetExtension(f).ToLowerInvariant()))
+                .Where(f => VideoExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
                 .ToList();
-            
+
             int selectedIndex = videoFiles.IndexOf(selectedFilePath);
 
             return (videoFiles, selectedIndex);

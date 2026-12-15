@@ -14,10 +14,9 @@
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Thems/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="Themes/ButtonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <converter:BoolToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-            <converter:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
         </ResourceDictionary>  
     </Window.Resources>
 
@@ -37,48 +36,9 @@
             <vlc:VideoView x:Name="VideoView"
                            Grid.Row="0"
                            Grid.Column="0"
-                           Background="#2D2D30"/>            
-            
-           <!-- <Border x:Name="VideoOverlay" Background="Transparent">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="False">
-                                <Setter Property="Visibility" Value="Hidden"/>
-                            </Trigger>
-                        </Style.Triggers>                        
-                    </Style>
-                </Border.Style>
-            </Border>
-            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Ellipse Fill="Black" Opacity="0.5" Width="80" Height="80"/>
-                    <TextBlock x:Name="PauseIcon" 
-                       Text="⏸" 
-                       FontSize="36" 
-                       Foreground="White" 
-                       Opacity="0.8"
-                       HorizontalAlignment="Center" 
-                       VerticalAlignment="Center"
-                       Visibility="{Binding IsPlaying, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                   
-            <TextBlock x:Name="PlayIcon" Text="▶" FontSize="36" Foreground="White" Opacity="0.8"
-                HorizontalAlignment="Center" 
-                VerticalAlignment="Center"> 
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">                            
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>                                
-                                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-             </TextBlock>
-            </Grid> -->
+                           Background="#2D2D30"/>
+            <Border Background="Transparent"
+                MouseLeftButtonDown="VideoOverlay_MouseLeftButtonDown"/>
         </Grid>       
 
         <Popup x:Name="NotificationPopup"
@@ -185,11 +145,11 @@
                 </StackPanel>
 
                 <TextBlock Grid.Column="1"
-                          Text="{Binding CurrentTime, StringFormat='{}{0:hh\\:mm\\:ss}'}"
+                          Text="{Binding CurrentPosition, StringFormat='{}{0:hh\\:mm\\:ss}'}"
                           VerticalAlignment="Center"
                           Foreground="White"
                           Margin="0,0,10,0"
-                          Visibility="{Binding IsFileSelected, Converter={StaticResource StringToVisibilityConverter}}"/>       
+                          Visibility="{Binding IsFileSelected, Converter={StaticResource BooleanToVisibilityConverter}}"/>       
 
                  <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,0">
                      <Slider x:Name="ProgressSlider"
@@ -204,11 +164,11 @@
                  </Grid>
 
                 <TextBlock Grid.Column="3"
-                          Text="{Binding TotalTime, StringFormat='{}{0:hh\\:mm\\:ss}'}"
+                          Text="{Binding TotalDuration, StringFormat='{}{0:hh\\:mm\\:ss}'}"
                           VerticalAlignment="Center"
                           Foreground="White"
                           Margin="0,0,10,0"
-                          Visibility="{Binding IsFileSelected, Converter={StaticResource StringToVisibilityConverter}}"/>
+                          Visibility="{Binding IsFileSelected, Converter={StaticResource BooleanToVisibilityConverter}}"/>
             </Grid>
         </DockPanel>       
     </Grid>

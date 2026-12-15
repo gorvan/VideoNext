@@ -12,13 +12,11 @@ public sealed class MainWindowViewModel : ViewModelBase
     private string _windowTitlePrefix = "Play";
     private bool _isLoading = false;
     private bool _isFileSelected = false;
-    private string _notificationMessage;
+    private string _notificationMessage = string.Empty;
     private bool _isNotificationVisible;
-    private DispatcherTimer _notificationTimer;
-    private TimeSpan _currentTime;
-    private TimeSpan _totalTime;
-    private TimeSpan _totalDuration;
+    private readonly DispatcherTimer _notificationTimer;
     private TimeSpan _currentPosition;
+    private TimeSpan _totalDuration;
     private readonly DispatcherTimer _progressTimer;
 
     public string PlayPauseIcon
@@ -35,36 +33,6 @@ public sealed class MainWindowViewModel : ViewModelBase
             OnPropertyChanged();
         }
     } = "▶";
-
-    public TimeSpan CurrentTime
-    {
-        get => _currentTime;
-        set
-        {
-            if (_currentTime == value)
-            {
-                return;
-            }
-
-            _currentTime = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public TimeSpan TotalTime
-    {
-        get => _totalTime;
-        set
-        {
-            if (_totalTime == value)
-            {
-                return;
-            }
-
-            _totalTime = value;
-            OnPropertyChanged();
-        }
-    }
 
     public TimeSpan TotalDuration
     {
@@ -167,14 +135,13 @@ public sealed class MainWindowViewModel : ViewModelBase
     }
 
 
-    public ICommand OpenFileCommand { get; private set; }
-    public ICommand PlayPauseCommand { get; private set; }
-    public ICommand StopCommand { get; private set; }
-    public ICommand SeekCommand { get; private set; }
-    public ICommand PlayNextCommand { get; private set; }
-    public ICommand PlayBackCommand { get; private set; }
-    public ICommand ToggleMuteCommand { get; private set; }
-    public ICommand ChangeVolumeCommand { get; private set; }
+    public ICommand OpenFileCommand { get; private set; } = null!;
+    public ICommand PlayPauseCommand { get; private set; } = null!;
+    public ICommand StopCommand { get; private set; } = null!;
+    public ICommand SeekCommand { get; private set; } = null!;
+    public ICommand PlayNextCommand { get; private set; } = null!;
+    public ICommand PlayBackCommand { get; private set; } = null!;
+    public ICommand ToggleMuteCommand { get; private set; } = null!;
 
     public string VolumeIcon
     {
@@ -206,20 +173,6 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private bool _isPlaying;
-    public bool IsPlaying
-    {
-        get => _isPlaying;
-        set
-        {
-            if (_isPlaying != value)
-            {
-                _isPlaying = value;
-                OnPropertyChanged();
-            }
-        }
-    }
-
     public MainWindowViewModel(SelectFilesService selectFilesService, PlayVideoService playVideoService)
     {
         _selectFilesService = selectFilesService;
@@ -239,6 +192,8 @@ public sealed class MainWindowViewModel : ViewModelBase
         CurrentPosition = TimeSpan.Zero;
         TotalDuration = TimeSpan.FromMilliseconds(100);
         Volume = _playVideoService.Volume;
+
+        _progressTimer.Start();
     }
 
     private void InitCommands()
@@ -250,7 +205,6 @@ public sealed class MainWindowViewModel : ViewModelBase
         PlayNextCommand = new RelayCommand(_ => PlayNext());
         PlayBackCommand = new RelayCommand(_ => PlayBack());
         ToggleMuteCommand = new RelayCommand(_ => ToggleMute());
-        ChangeVolumeCommand = new RelayCommand(_ => ChangeVolume());
     }
 
     private void UpdateVolumeIcon()
@@ -267,27 +221,15 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void ToggleMute()
     {
-        if (_playVideoService == null)
-            return;
-
-        var currentVolume = _playVideoService.Volume;
-
-        if (currentVolume == 0)
+        if (Volume == 0)
         {
-            _playVideoService.Volume = _previousVolume;
             Volume = _previousVolume;
         }
         else
         {
-            _previousVolume = _playVideoService.Volume;
-            _playVideoService.Volume = 0;
+            _previousVolume = Volume;
             Volume = 0;
         }
-    }
-
-    private void ChangeVolume()
-    {
-        Volume = _playVideoService.Volume;
     }
 
     private void OpenFile()
@@ -300,7 +242,6 @@ public sealed class MainWindowViewModel : ViewModelBase
             {
                 PlayPauseIcon = "⏸";
                 TotalDuration = result.Duration;
-                TotalTime = result.Duration;
                 CurrentFileName = $"{_windowTitlePrefix}: {_playVideoService.CurrentFileName}";
                 IsFileSelected = true;
             }
@@ -309,7 +250,7 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void PlayPause()
     {
-        if (_totalDuration.Milliseconds > 0 && _totalDuration.Seconds == _currentPosition.Seconds)
+        if (_totalDuration.TotalMilliseconds > 0 && _currentPosition >= _totalDuration)
         {
             return;
         }
@@ -342,41 +283,32 @@ public sealed class MainWindowViewModel : ViewModelBase
         {
             var position = Math.Clamp(milliseconds, 0, TotalDuration.TotalMilliseconds);
             CurrentPosition = TimeSpan.FromMilliseconds(position);
-            CurrentTime = TimeSpan.FromMilliseconds(position);
             _playVideoService.Position = (long)position;
         }
     }
 
     private void PlayNext()
     {
-        var (isSuccess, fileName) = _playVideoService.PlayNext();
-        if (isSuccess && !string.IsNullOrEmpty(fileName))
-        {
-            PlayPauseIcon = "⏸";
-            CurrentFileName = $"{_windowTitlePrefix}: {fileName}";
-            IsFileSelected = true;
-        }
-        else
-        {
-            IsFileSelected = false;
-            ShowNotification("Last file already loaded. End of list reached.");
-        }
+        ChangeFile(_playVideoService.PlayNext(), "Last file already loaded. End of list reached.");
     }
 
     private void PlayBack()
     {
-        var (isSuccess, fileName) = _playVideoService.PlayBack();
+        ChangeFile(_playVideoService.PlayBack(), "First file already loaded. Beginning of list reached.");
+    }
 
-        if (isSuccess && !string.IsNullOrEmpty(fileName))
+    private void ChangeFile((bool IsSuccess, string FileName) result, string endOfListMessage)
+    {
+        if (result.IsSuccess && !string.IsNullOrEmpty(result.FileName))
         {
             PlayPauseIcon = "⏸";
-            CurrentFileName = $"{_windowTitlePrefix}: {fileName}";
+            CurrentFileName = $"{_windowTitlePrefix}: {result.FileName}";
             IsFileSelected = true;
         }
         else
         {
             IsFileSelected = false;
-            ShowNotification("First file already loaded. Beginning of list reached.");
+            ShowNotification(endOfListMessage);
         }
     }
 
@@ -403,14 +335,12 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (newLength != _totalDuration && newLength.TotalMilliseconds > 0)
             {
                 TotalDuration = newLength;
-                TotalTime = newLength;
             }
 
             var newPosition = TimeSpan.FromMilliseconds(_playVideoService.Position);
             if (Math.Abs((newPosition - CurrentPosition).TotalMilliseconds) > 50)
             {
                 CurrentPosition = newPosition;
-                CurrentTime = newPosition;
             }
         }
     }
