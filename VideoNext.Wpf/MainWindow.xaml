@@ -7,7 +7,7 @@
         xmlns:converter="clr-namespace:VideoNext.Wpf.Converters" 
         xmlns:viewmodels="clr-namespace:VideoNext.Wpf.ViewModels"         
         mc:Ignorable="d"        
-        Icon="/video2.ico"
+        Icon="/AppIcon.ico"
         Title="{Binding CurrentFileName}"
         Height="450" Width="800"
         Background="#2D2D30">
